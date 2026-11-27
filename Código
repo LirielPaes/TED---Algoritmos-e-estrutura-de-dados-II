@@ -1,0 +1,320 @@
+using System;
+using System.Collections.Generic;
+
+namespace SistemaBiblioteca
+{
+    // Modelo da entidade Livro
+    public class Livro
+    {
+        public int Codigo { get; set; }
+        public string Titulo { get; set; }
+        public string Autor { get; set; }
+        public string Categoria { get; set; }
+        public int AnoPublicacao { get; set; }
+        public bool Disponivel { get; set; }
+
+        public Livro(int codigo, string titulo, string autor, string categoria, int anoPublicacao, bool disponivel)
+        {
+            Codigo = codigo;
+            Titulo = titulo;
+            Autor = autor;
+            Categoria = categoria;
+            AnoPublicacao = anoPublicacao;
+            Disponivel = disponivel;
+        }
+
+        public override string ToString()
+        {
+            string status = Disponivel ? "Disponível" : "Emprestado";
+            return $"[Cód: {Codigo:D3}] {Titulo} | Autor: {Autor} | Cat: {Categoria} | Ano: {AnoPublicacao} | Status: {status}";
+        }
+    }
+
+    // Classe que gerencia a Estrutura de Dados Linear e os Algoritmos
+    public class AcervoBiblioteca
+    {
+        // Estrutura de Dados Linear escolhida: Lista Linear
+        private readonly List<Livro> listaLivros;
+
+        public AcervoBiblioteca()
+        {
+            listaLivros = new List<Livro>();
+            CarregarDadosIniciais();
+        }
+
+        private void CarregarDadosIniciais()
+        {
+            listaLivros.Add(new Livro(105, "Algoritmos: Teoria e Prática", "Thomas Cormen", "Computação", 2012, true));
+            listaLivros.Add(new Livro(102, "Código Limpo", "Robert C. Martin", "Computação", 2009, false));
+            listaLivros.Add(new Livro(108, "Dom Casmurro", "Machado de Assis", "Literatura", 1899, true));
+            listaLivros.Add(new Livro(101, "O Senhor dos Anéis", "J.R.R. Tolkien", "Fantasia", 1954, true));
+            listaLivros.Add(new Livro(104, "Estruturas de Dados e Algoritmos em C#", "Michael McMillan", "Computação", 2007, true));
+            listaLivros.Add(new Livro(103, "1984", "George Orwell", "Ficção", 1949, false));
+        }
+
+        // Verifica se já existe um livro com o código informado
+        public bool ExisteCodigo(int codigo)
+        {
+            for (int i = 0; i < listaLivros.Count; i++)
+            {
+                if (listaLivros[i].Codigo == codigo)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public void AdicionarLivro(Livro livro)
+        {
+            if (ExisteCodigo(livro.Codigo))
+            {
+                Console.WriteLine($"\n[Erro] Já existe um livro cadastrado com o código {livro.Codigo:D3}.");
+                return;
+            }
+
+            listaLivros.Add(livro);
+            Console.WriteLine("\n[Sucesso] Livro cadastrado na estrutura linear!");
+        }
+
+        public void ListarTodos()
+        {
+            Console.WriteLine("\n--- ACERVO DA BIBLIOTECA ---");
+            if (listaLivros.Count == 0)
+            {
+                Console.WriteLine("Acervo vazio.");
+                return;
+            }
+
+            for (int i = 0; i < listaLivros.Count; i++)
+            {
+                Console.WriteLine(listaLivros[i]);
+            }
+        }
+
+        // =====================================================================
+        // ALGORITMOS DE ORDENAÇÃO (DOIS PARÂMETROS: TÍTULO E ANO DE PUBLICAÇÃO)
+        // =====================================================================
+
+        // Parâmetro 1 de Ordenação: Bubble Sort por Título (A-Z) com parada antecipada
+        public void OrdenarPorTitulo()
+        {
+            int n = listaLivros.Count;
+            for (int i = 0; i < n - 1; i++)
+            {
+                bool trocou = false;
+                for (int j = 0; j < n - i - 1; j++)
+                {
+                    if (string.Compare(listaLivros[j].Titulo, listaLivros[j + 1].Titulo, StringComparison.OrdinalIgnoreCase) > 0)
+                    {
+                        Livro temp = listaLivros[j];
+                        listaLivros[j] = listaLivros[j + 1];
+                        listaLivros[j + 1] = temp;
+                        trocou = true;
+                    }
+                }
+                if (!trocou) break;
+            }
+            Console.WriteLine("\n[Ordenação Concluída] Acervo ordenado alfabeticamente por TÍTULO (Bubble Sort).");
+            ListarTodos();
+        }
+
+        // Parâmetro 2 de Ordenação: Selection Sort por Ano de Publicação (Crescente)
+        public void OrdenarPorAno()
+        {
+            int n = listaLivros.Count;
+            for (int i = 0; i < n - 1; i++)
+            {
+                int indiceMenor = i;
+                for (int j = i + 1; j < n; j++)
+                {
+                    if (listaLivros[j].AnoPublicacao < listaLivros[indiceMenor].AnoPublicacao)
+                    {
+                        indiceMenor = j;
+                    }
+                }
+
+                if (indiceMenor != i)
+                {
+                    Livro temp = listaLivros[indiceMenor];
+                    listaLivros[indiceMenor] = listaLivros[i];
+                    listaLivros[i] = temp;
+                }
+            }
+            Console.WriteLine("\n[Ordenação Concluída] Acervo ordenado cronologicamente por ANO DE PUBLICAÇÃO (Selection Sort).");
+            ListarTodos();
+        }
+
+        // =====================================================================
+        // ALGORITMOS DE BUSCA E SELEÇÃO (DOIS PARÂMETROS: CÓDIGO E CATEGORIA/STATUS)
+        // =====================================================================
+
+        // Parâmetro 1 de Busca: Busca Linear por Código do Livro
+        public void BuscarPorCodigo(int codigo)
+        {
+            Console.WriteLine($"\n--- RESULTADO DA BUSCA POR CÓDIGO ({codigo:D3}) ---");
+            for (int i = 0; i < listaLivros.Count; i++)
+            {
+                if (listaLivros[i].Codigo == codigo)
+                {
+                    Console.WriteLine($"Livro encontrado no índice [{i}] da lista linear:");
+                    Console.WriteLine(listaLivros[i]);
+                    return;
+                }
+            }
+            Console.WriteLine("Nenhum livro encontrado com o código informado.");
+        }
+
+        // Parâmetro 2 de Busca/Seleção: Seleção por Categoria e Disponibilidade
+        public void SelecionarPorCategoriaEDisponibilidade(string categoria, bool apenasDisponiveis)
+        {
+            Console.WriteLine($"\n--- SELEÇÃO: CATEGORIA '{categoria.ToUpper()}' | APENAS DISPONÍVEIS: {(apenasDisponiveis ? "SIM" : "NÃO")} ---");
+            List<Livro> selecionados = new List<Livro>();
+
+            for (int i = 0; i < listaLivros.Count; i++)
+            {
+                bool bateCategoria = listaLivros[i].Categoria.Equals(categoria.Trim(), StringComparison.OrdinalIgnoreCase);
+                bool bateDisponibilidade = !apenasDisponiveis || listaLivros[i].Disponivel;
+
+                if (bateCategoria && bateDisponibilidade)
+                {
+                    selecionados.Add(listaLivros[i]);
+                }
+            }
+
+            if (selecionados.Count == 0)
+            {
+                Console.WriteLine("Nenhum livro atende aos critérios selecionados.");
+                return;
+            }
+
+            for (int i = 0; i < selecionados.Count; i++)
+            {
+                Console.WriteLine(selecionados[i]);
+            }
+        }
+
+        // Alterar status de empréstimo/devolução para testar a seleção
+        public void AlternarDisponibilidade(int codigo)
+        {
+            for (int i = 0; i < listaLivros.Count; i++)
+            {
+                if (listaLivros[i].Codigo == codigo)
+                {
+                    listaLivros[i].Disponivel = !listaLivros[i].Disponivel;
+                    string novoStatus = listaLivros[i].Disponivel ? "Disponível" : "Emprestado";
+                    Console.WriteLine($"\n[Atualizado] '{listaLivros[i].Titulo}' agora está: {novoStatus}.");
+                    return;
+                }
+            }
+            Console.WriteLine("\n[Erro] Livro não encontrado.");
+        }
+    }
+
+    internal class Program
+    {
+        // Métodos auxiliares para leitura segura sem exceções
+        private static int LerInteiro(string mensagem, int minimo = 1, int maximo = 9999)
+        {
+            int valor;
+            while (true)
+            {
+                Console.Write(mensagem);
+                string? entrada = Console.ReadLine();
+                if (int.TryParse(entrada, out valor) && valor >= minimo && valor <= maximo)
+                {
+                    return valor;
+                }
+                Console.WriteLine($"Entrada inválida. Digite um número inteiro entre {minimo} e {maximo}.");
+            }
+        }
+
+        private static string LerTextoObrigatorio(string mensagem)
+        {
+            while (true)
+            {
+                Console.Write(mensagem);
+                string? entrada = Console.ReadLine();
+                if (!string.IsNullOrWhiteSpace(entrada))
+                {
+                    return entrada.Trim();
+                }
+                Console.WriteLine("Este campo não pode ficar vazio.");
+            }
+        }
+
+        private static void Main(string[] args)
+        {
+            AcervoBiblioteca biblioteca = new AcervoBiblioteca();
+            int opcao = -1;
+
+            while (opcao != 0)
+            {
+                Console.WriteLine("\n======================================================");
+                Console.WriteLine("          SISTEMA DE BIBLIOTECA - C# (TED)            ");
+                Console.WriteLine("======================================================");
+                Console.WriteLine("1. Listar todo o acervo");
+                Console.WriteLine("2. Cadastrar novo livro");
+                Console.WriteLine("3. Ordenar por Título (Parâmetro 1 - Bubble Sort)");
+                Console.WriteLine("4. Ordenar por Ano de Publicação (Parâmetro 2 - Selection Sort)");
+                Console.WriteLine("5. Buscar livro por Código (Parâmetro 1 - Busca)");
+                Console.WriteLine("6. Selecionar por Categoria e Disponibilidade (Parâmetro 2 - Seleção)");
+                Console.WriteLine("7. Registrar Empréstimo / Devolução");
+                Console.WriteLine("0. Sair");
+
+                opcao = LerInteiro("Escolha uma opção: ", 0, 7);
+
+                switch (opcao)
+                {
+                    case 1:
+                        biblioteca.ListarTodos();
+                        break;
+
+                    case 2:
+                        int cod = LerInteiro("Código numérico (1 a 999): ", 1, 999);
+                        if (biblioteca.ExisteCodigo(cod))
+                        {
+                            Console.WriteLine($"[Aviso] O código {cod:D3} já está em uso.");
+                            break;
+                        }
+                        string tit = LerTextoObrigatorio("Título: ");
+                        string aut = LerTextoObrigatorio("Autor: ");
+                        string cat = LerTextoObrigatorio("Categoria (ex: Computação, Literatura): ");
+                        int ano = LerInteiro("Ano de Publicação (1000 a 2026): ", 1000, 2026);
+                        biblioteca.AdicionarLivro(new Livro(cod, tit, aut, cat, ano, true));
+                        break;
+
+                    case 3:
+                        biblioteca.OrdenarPorTitulo();
+                        break;
+
+                    case 4:
+                        biblioteca.OrdenarPorAno();
+                        break;
+
+                    case 5:
+                        int codBusca = LerInteiro("Digite o código do livro para busca: ", 1, 999);
+                        biblioteca.BuscarPorCodigo(codBusca);
+                        break;
+
+                    case 6:
+                        string catBusca = LerTextoObrigatorio("Digite a categoria (Computação, Literatura, Fantasia, Ficção): ");
+                        Console.Write("Mostrar apenas disponíveis? (S/N): ");
+                        string? resp = Console.ReadLine();
+                        bool disp = resp != null && resp.Trim().Equals("S", StringComparison.OrdinalIgnoreCase);
+                        biblioteca.SelecionarPorCategoriaEDisponibilidade(catBusca, disp);
+                        break;
+
+                    case 7:
+                        int codStatus = LerInteiro("Digite o código do livro para emprestar/devolver: ", 1, 999);
+                        biblioteca.AlternarDisponibilidade(codStatus);
+                        break;
+
+                    case 0:
+                        Console.WriteLine("Encerrando sistema...");
+                        break;
+                }
+            }
+        }
+    }
+}
